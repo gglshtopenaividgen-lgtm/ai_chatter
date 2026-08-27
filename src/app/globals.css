@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: #000; /* Fallback */
+}
+
+/* Cyber Theme CRT Effect */
+.crt-overlay {
+  background-color: #050505;
+  background-image: 
+    linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.crt-overlay::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  z-index: 50;
+  background-size: 100% 2px, 3px 100%;
+  pointer-events: none;
+}
+
+/* Dynamic Scrollbars per theme */
+.theme-cyber ::-webkit-scrollbar { width: 8px; }
+.theme-cyber ::-webkit-scrollbar-track { background: #050505; border-left: 1px solid #222; }
+.theme-cyber ::-webkit-scrollbar-thumb { background: #ff5722; border-radius: 0px; }
+
+.theme-apple ::-webkit-scrollbar { width: 8px; }
+.theme-apple ::-webkit-scrollbar-track { background: transparent; }
+.theme-apple ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+.theme-glass ::-webkit-scrollbar { width: 8px; }
+.theme-glass ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+.theme-glass ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+
+textarea:focus, input:focus, button:focus, select:focus {
+  outline: none;
+}

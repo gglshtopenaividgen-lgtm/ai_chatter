@@ -1,0 +1,300 @@
+AWS Lambda Provisioning Configuration BlueprintTo prevent execution timeout exceptions and accommodate cascading third-party operations, configure the serverless instance precisely to these parameters within the AWS Management Console or Infrastructure as Code (IaC) deployment definitions:Basic System ControlsArchitecture Option: x86_64 (Ensures baseline stability and integration scaling for Node modules).Runtime Selection: Node.js 20.x or Node.js 22.xMemory Allocation: 512 MB (Optimizes processing bounds when building complex multi-model trace string fragments).Ephemeral Volatile Storage (/tmp): 512 MB (Provides adequate isolated tracking room for complex multi-tier project abstractions)[cite: 4].Maximum Runtime Timeout: 15 minutes (900 seconds) (Matches the execution window standard used by the built-in Time Guardian)[cite: 4].Explicit Container Environment VariablesConfigure these explicit token items within the Lambda configuration interface to keep connection routes functional:Environment Key NameValue Value / Formatting TemplatePurposeGROQ_API_KEYgsk_live_v2_...For access to LPU clusters[cite: 4]GEMINI_API_KEYAIzaSy...For model triage and fallback processing[cite: 4]ATOMESUS_API_KEYat_cipher_core_...Emergency resolution endpointAZURE_SEARCH_FUNCTION_URLhttps://<app>.azurewebsites.net/api/DeepSearchDeep web data collection link[cite: 4]AGENT_SECRET_KEYsk_sandbox_secret_verification_block...Gateway validation string[cite: 4]Active IAM Permissions ArchitectureThe execution role assigned to the Lambda function must explicitly allow connection logging and trace capabilities. Use this refined minimal JSON template policy framework for governance:JSON{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "LambdaCoreLoggingFeatures",
+            "Effect": "Allow",
+            "Action": [
+                "logs:CreateLogGroup",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+            ],
+            "Resource": "arn:aws:logs:*:*:*"
+        },
+        {
+            "Sid": "VpcNetworkAllocationContext",
+            "Effect": "Allow",
+            "Action": [
+                "ec2:CreateNetworkInterface",
+                "ec2:DescribeNetworkInterfaces",
+                "ec2:DeleteNetworkInterface"
+            ],
+            "Resource": "*"
+        }
+    ]
+}
+
+
+
+
+
+// File: external_services/aws-lambda-agent.js
+// DATA INTO FILE: HTTP POST Event containing JSON payload { prompt: string, messages?: array, complexity?: string } and Bearer Token.
+// DATA OUT OF FILE: HTTP Response JSON containing compiled engineering artifacts, fallback traces, and telemetry summaries.
+// AI CONTEXT: Core Serverless Execution Engine. Houses the "Time Guardian" circuit breaker, automated workspace cleaning, and an aggressive rate-limit waterfall sequence.
+
+const fs = require('fs');
+const path = require('path');
+const Groq = require('groq-sdk');
+const { GoogleGenAI } = require('@google/genai');
+
+// Global Instantiations
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+exports.handler = async (event, context) => {
+    // 1. SECURITY HANDSHAKE
+    const authHeader = event.headers?.Authorization || event.headers?.authorization;
+    if (!authHeader || authHeader !== `Bearer ${process.env.AGENT_SECRET_KEY}`) {
+        return {
+            statusCode: 401,
+            body: JSON.stringify({ error: "Unauthorized: Invalid or missing security verification token." })
+        };
+    }
+
+    // 2. EPHEMERAL STATE INITIALIZATION
+    const workspacePath = '/tmp/agent_workspace';
+    if (!fs.existsSync(workspacePath)) {
+        fs.mkdirSync(workspacePath, { recursive: true });
+    }
+
+    const telemetryLog = [];
+    const addLog = (node, msg) => {
+        const timestamp = new Date().toISOString();
+        telemetryLog.push(`[${timestamp}] [${node}] ${msg}`);
+        console.log(`[${node}] ${msg}`);
+    };
+
+    addLog('INIT', 'Secure execution sandbox initialized successfully.');
+
+    // 3. THE TIME GUARDIAN CIRCUIT BREAKER HELPERS
+    const checkTimeGuardian = async (currentPrompt) => {
+        const msRemaining = context.getRemainingTimeInMillis();
+        if (msRemaining < 60000) { // Under 60 seconds left inside execution window
+            addLog('TIME_GUARDIAN', `Circuit breaker tripped! ${msRemaining}ms remaining. Delegating state to background preview array...`);
+            
+            try {
+                // Offload computational tree natively to remote managed agent to prevent hard cold timeout
+                const interaction = await ai.interactions.create({
+                    agent: "antigravity-preview-05-2026",[cite: 4, 5]
+                    input: `[DIVERTED_FROM_LAMBDA_TIMEOUT] ${currentPrompt}`,
+                    environment: "remote",[cite: 5]
+                    background: true[cite: 4, 5]
+                });
+                
+                return {
+                    task_id: interaction.id,
+                    status: interaction.status || "delegated",
+                    telemetry: telemetryLog
+                };
+            } catch (err) {
+                addLog('TIME_GUARDIAN_ERR', `Background delegation sequence failed: ${err.message}`);
+                return null;
+            }
+        }
+        return null;
+    };
+
+    try {
+        const body = typeof event.body === 'string' ? JSON.parse(event.body) : event.body;
+        const userPrompt = body.prompt || "";
+        const history = body.messages || [];
+        
+        let compiledContext = "";
+
+        // 4. STEP 1: CONTEXTUAL TRIAGE VIA LIGHTWEIGHT ENDPOINT
+        addLog('TRIAGE', 'Running automated structural classification via gemini-3.1-flash-lite...');[cite: 4]
+        let category = "CODE";
+        try {
+            const triage = await ai.interactions.create({
+                model: "gemini-3.1-flash-lite",[cite: 4, 5]
+                input: `Analyze this user request. Reply exactly with "SEARCH" if it requires live data retrieval or web parsing, otherwise reply with "CODE". Query: ${userPrompt}`
+            });
+            category = triage.output_text?.includes("SEARCH") ? "SEARCH" : "CODE";
+            addLog('TRIAGE', `Request categorization evaluation complete. Resolved to: ${category}`);
+        } catch (e) {
+            addLog('TRIAGE_WARN', `Triage node degraded (${e.message}). Defaulting to heavy code layout standard.`);
+        }
+
+        // 5. STEP 2: RESEARCH WATERFALL (IF TRIGGERED)
+        if (category === "SEARCH") {
+            addLog('RESEARCH', 'Initiating live search extraction waterfall...');
+            let searchResolved = false;
+
+            // Tier 1: Groq Compound Native Web Search
+            try {
+                addLog('RESEARCH_T1', 'Polling Groq Compound-Mini Agent tool array...');[cite: 4, 5]
+                const response = await groq.chat.completions.create({
+                    model: "groq/compound-mini",[cite: 4, 5]
+                    messages: [{ role: "user", content: userPrompt }],
+                    compound_custom: { tools: { enabled_tools: ["web_search"] } }[cite: 4, 5]
+                });
+                if (response.choices[0]?.message?.content) {
+                    compiledContext += `\n[GROQ_SEARCH_CONTEXT]:\n${response.choices[0].message.content}`;
+                    addLog('RESEARCH_T1', 'Groq Web search extraction vectors cleanly resolved.');
+                    searchResolved = true;
+                }
+            } catch (err) {
+                addLog('RESEARCH_T1_WARN', `Groq Compound degraded: ${err.message}. Cascading downwards...`);[cite: 4]
+            }
+
+            // Tier 2: Custom Azure Harvester Framework
+            if (!searchResolved) {
+                try {
+                    addLog('RESEARCH_T2', 'Executing deep-web scraping array via Azure endpoint topology...');[cite: 4]
+                    const searchUrl = new URL(process.env.AZURE_SEARCH_FUNCTION_URL);
+                    searchUrl.searchParams.append("q", userPrompt);
+                    searchUrl.searchParams.append("mode", "deep");
+
+                    const res = await fetch(searchUrl.toString(), { method: 'GET', headers: { 'Accept': 'application/json' } });
+                    if (res.ok) {
+                        const data = await res.json();
+                        compiledContext += `\n[AZURE_SCRAPE_CONTEXT]:\n${data.summary}`;
+                        addLog('RESEARCH_T2', 'Azure scraping nodes returned nominal web dataset blocks.');
+                        searchResolved = true;
+                    } else {
+                        throw new Error(`Endpoint response failure code: ${res.status}`);
+                    }
+                } catch (err) {
+                    addLog('RESEARCH_T2_WARN', `Azure topology execution failed: ${err.message}. Entering baseline recovery mode...`);
+                }
+            }
+        }
+
+        // 6. STEP 3: HEAVY LOGIC & CODE GENERATION WATERFALL
+        addLog('GENERATION', 'Constructing full engineering optimization matrix...');
+        const payloadPrompt = `${compiledContext}\n\nUser Request Matrix:\n${userPrompt}`;
+        
+        // Final sanity check for remaining execution window space before dispatching heavy logic pools
+        const structuralDiverter = await checkTimeGuardian(payloadPrompt);
+        if (structuralDiverter) {
+            return {
+                statusCode: 202,
+                body: JSON.stringify(structuralDiverter)
+            };
+        }
+
+        // Fallback Tier 1: Groq Llama-3.3-70b-versatile
+        try {
+            addLog('GEN_T1', 'Connecting to high-speed LPU Array (llama-3.3-70b-versatile)...');[cite: 4, 5]
+            const completion = await groq.chat.completions.create({
+                model: "llama-3.3-70b-versatile",[cite: 4, 5]
+                messages: [
+                    { role: "system", content: "You are an expert software engineer. Output functional production-ready code configurations complete with inline documentation comments." },
+                    ...history.slice(-3),
+                    { role: "user", content: payloadPrompt }
+                ],
+                max_completion_tokens: 2500
+            });
+            
+            addLog('GEN_T1', 'Artifact compiled successfully via LPU hardware nodes.');
+            return {
+                statusCode: 200,
+                body: JSON.stringify({ reply: completion.choices[0].message.content, telemetry: telemetryLog })
+            };
+        } catch (err) {
+            addLog('GEN_T1_WARN', `Groq Llama array rate-limited or exhausted: ${err.message}. Transitioning execution trace...`);[cite: 4]
+        }
+
+        // Fallback Tier 2: Groq OpenAI GPT-OSS-120b
+        try {
+            addLog('GEN_T2', 'Pivoting to secondary LPU configuration matrix (openai/gpt-oss-120b)...');[cite: 4, 5]
+            const completion = await groq.chat.completions.create({
+                model: "openai/gpt-oss-120b",[cite: 4, 5]
+                messages: [
+                    { role: "system", content: "You are an expert engineer software architect." },
+                    { role: "user", content: payloadPrompt }
+                ]
+            });
+            addLog('GEN_T2', 'Artifact successfully built using fallback open-source orchestration models.');
+            return {
+                statusCode: 200,
+                body: JSON.stringify({ reply: completion.choices[0].message.content, telemetry: telemetryLog })
+            };
+        } catch (err) {
+            addLog('GEN_T2_WARN', `Secondary LPU matrix down or congested: ${err.message}. Diverting to high-capacity tier...`);[cite: 4]
+        }
+
+        // Fallback Tier 3: Gemini 3.5 Flash + Isolated Sandbox Runtime[cite: 4, 5]
+        try {
+            addLog('GEN_T3', 'Engaging high-capacity model with sandbox processing tools (gemini-3.5-flash)...');[cite: 4, 5]
+            const interaction = await ai.interactions.create({
+                model: "gemini-3.5-flash",[cite: 4, 5]
+                input: payloadPrompt,
+                tools: [{ type: "code_execution" }][cite: 5]
+            });
+
+            let internalExecutionLogs = "";
+            if (interaction.steps) {
+                for (const step of interaction.steps) {
+                    if (step.type === "code_execution_result") {[cite: 5]
+                        internalExecutionLogs += `\n[SANDBOX_EXECUTION_LOG]:\n${step.result}`;[cite: 5]
+                    }
+                }
+            }
+
+            addLog('GEN_T3', 'Structural matrix processing successfully analyzed via server-side code execution.');[cite: 5]
+            return {
+                statusCode: 200,
+                body: JSON.stringify({ 
+                    reply: `${interaction.output_text}\n\n${internalExecutionLogs}`.trim(), 
+                    telemetry: telemetryLog 
+                })
+            };
+        } catch (err) {
+            addLog('GEN_T3_WARN', `High-capacity tier rejected payload or failed: ${err.message}. Dropping to baseline emergency core fallback...`);
+        }
+
+        // Fallback Tier 4: Atomesus Core Endpoint (The Absolute Final Stand)
+        try {
+            addLog('GEN_T4', 'CRITICAL ALERT: All primary configurations exhausted. Initializing emergency Atomesus Cipher hook...');
+            const emergencyResponse = await fetch('https://api.atomesus.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${process.env.ATOMESUS_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: "cipher",
+                    messages: [
+                        { role: "system", content: "You are the absolute fallback code generation asset. Return direct code and technical answers clean of introductory pleasantries." },
+                        { role: "user", content: payloadPrompt }
+                    ],
+                    temperature: 0.2
+                })
+            });
+
+            if (!emergencyResponse.ok) throw new Error(`Atomesus endpoint rejected frame with status code: ${emergencyResponse.status}`);
+            
+            const emergencyData = await emergencyResponse.json();
+            addLog('GEN_T4', 'Emergency operations complete. Core context integrity preserved.');
+            return {
+                statusCode: 200,
+                body: JSON.stringify({ reply: emergencyData.choices[0].message.content, telemetry: telemetryLog })
+            };
+        } catch (err) {
+            addLog('FATAL', `All connection points and internal emergency nodes degraded: ${err.message}`);
+            throw err;
+        }
+
+    } catch (fatalException) {
+        return {
+            statusCode: 500,
+            body: JSON.stringify({
+                error: `Fatal sandbox configuration structural breakdown: ${fatalException.message}`,
+                telemetry: telemetryLog
+            })
+        };
+    } finally {
+        // 7. SYSTEM SANITIZATION PHASE
+        addLog('CLEANUP', 'Purging ephemeral variables and working space data structures...');
+        try {
+            if (fs.existsSync(workspacePath)) {
+                fs.rmSync(workspacePath, { recursive: true, force: true });[cite: 4]
+                console.log('[CLEANUP] Space completely scrubbed.');
+            }
+        } catch (cleanupErr) {
+            console.error(`[CLEANUP_ERR] Failed to completely wipe transient working path: ${cleanupErr.message}`);
+        }
+    }
+};

@@ -1,0 +1,58 @@
+//To be updated with imports and exports of all files
+
+// File_Structure.txt
+---
+└── 📁 Ai_chatter_1-main
+    ├── 📁 external_services
+    │   ├── 📄 AWS_LAMBDA_AGENTSETUP.txt
+    │   ├── 📄 azure-function-DeepSearch.js
+    │   └── 📄 supbase.sql (UPDATED RLS POLICIES)
+    ├── 📁 src
+    │   ├── 📁 app
+    │   │   ├── 📁 api
+    │   │   │   ├── 📁 chat
+    │   │   │   │   └── 📄 route.ts
+    │   │   │   ├── 📁 diagnostics
+    │   │   │   │   └── 📄 route.ts
+    │   │   │   ├── 📁 messages
+    │   │   │   │   └── 📄 route.ts
+    │   │   │   └── 📁 sessions
+    │   │   │       └── 📄 route.ts
+    │   │   ├── 📁 login
+    │   │   │   └── 📄 page.tsx (UPDATED THEME CACHING)
+    │   │   ├── 📁 register
+    │   │   │   └── 📄 page.tsx (UPDATED INVITE LIMIT BINDINGS)
+    │   │   ├── 📄 globals.css
+    │   │   ├── 📄 layout.tsx
+    │   │   └── 📄 page.tsx (REFACTORED - MODULAR)
+    │   ├── 📁 components
+    │   │   ├── 📄 AnalyticsPanel.tsx
+    │   │   ├── 📄 ProfileView.tsx
+    │   │   ├── 📄 Sidebar.tsx
+    │   │   ├── 📄 ExpandableMessage.tsx (NEW)
+    │   │   └── 📄 HelpMenu.tsx (NEW)
+    │   ├── 📁 lib
+    │   │   ├── 📁 agents
+    │   │   │   ├── 📄 mode-code.ts
+    │   │   │   ├── 📄 mode-connected.ts
+    │   │   │   ├── 📄 mode-deep-search.ts
+    │   │   │   └── 📄 mode-local.ts
+    │   │   ├── 📁 tools
+    │   │   │   └── 📄 search-tools.ts
+    │   │   ├── 📄 chat-orchestrator.ts
+    │   │   ├── 📄 external-connectors.ts
+    │   │   ├── 📄 mongodb.ts
+    │   │   ├── 📄 theme-config.ts
+    │   │   ├── 📄 usage-calculator.ts (UPDATED MODEL MAPPINGS)
+    │   │   └── 📄 utils.ts
+    │   ├── 📁 utils
+    │   │   └── 📁 supabase
+    │   │       ├── 📄 client.ts
+    │   │       └── 📄 server.ts
+    │   └── 📄 middleware.ts
+    ├── 📄 .env.example
+    ├── 📄 package.json
+    ├── 📄 postcss.config.js
+    ├── 📄 tailwind.config.ts
+    ├── 📄 tsconfig.json
+    └── 📄 vercel.json
